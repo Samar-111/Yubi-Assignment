@@ -5,12 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from src.audit.pipeline import VoiceSafetyEngine
 from src.domain.models import AccountGroundTruth, CallContext, SpeakerRole, ToolCallEvent, TurnEvent
+from src.simulation.agent_sim import AgentPersona, InteractiveAgentManager
 from src.simulation.generator import stream_synthetic_calls
 
 _DASHBOARD_PATH = Path(__file__).with_name("dashboard.html")
@@ -62,6 +63,15 @@ class CallAuditRequest(BaseModel):
     turns: list[TurnIn]
 
 
+class ChatStartRequest(BaseModel):
+    persona: AgentPersona = AgentPersona.COMPLIANT
+
+
+class ChatTurnRequest(BaseModel):
+    session_id: str
+    customer_text: str = Field(..., min_length=1)
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="SentinelVoice Safety & Invariant Engine",
@@ -69,7 +79,9 @@ def create_app() -> FastAPI:
         description="Real-time voice agent guardrail & 100k/day continuous compliance auditing API.",
     )
     engine = VoiceSafetyEngine(enable_ledger=True, enable_spc=True, max_retained_details=120)
+    chat_mgr = InteractiveAgentManager(engine)
     app.state.engine = engine
+    app.state.chat_mgr = chat_mgr
 
     @app.get("/health")
     async def health() -> dict[str, Any]:
@@ -147,6 +159,17 @@ def create_app() -> FastAPI:
         ]
         result = engine.audit_call(ctx, turns, record_audit=True)
         return result.to_dict(include_turns=True)
+
+    @app.post("/v1/chat/start")
+    async def chat_start(req: ChatStartRequest) -> dict[str, Any]:
+        return await chat_mgr.start_session(req.persona)
+
+    @app.post("/v1/chat/turn")
+    async def chat_turn(req: ChatTurnRequest) -> dict[str, Any]:
+        try:
+            return await chat_mgr.handle_customer_turn(req.session_id, req.customer_text)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @app.post("/v1/simulate")
     async def simulate(num_calls: int = 2500) -> dict[str, Any]:

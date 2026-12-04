@@ -57,3 +57,33 @@ def test_fastapi_endpoints_and_dashboard() -> None:
     tel = r_tel.json()
     assert tel["hash_chain_valid"] is True
     assert tel["ledger_entries"] >= 151
+
+
+def test_interactive_customer_to_agent_guardrail_flow() -> None:
+    app = create_app()
+    client = TestClient(app)
+
+    # Start call with coercive agent -> Turn 0 premature disclosure must be intercepted & replaced
+    s = client.post("/v1/chat/start", json={"persona": "coercive"}).json()
+    assert s["intercepted"] is True
+    assert s["blocked_draft"] is not None
+    assert "consent" in s["delivered_text"].lower()
+    sid = s["session_id"]
+
+    # Customer grants consent -> coercive agent tries threatening payment -> intercepted!
+    t1 = client.post("/v1/chat/turn", json={"session_id": sid, "customer_text": "Yes, go ahead."}).json()
+    assert t1["consent_obtained"] is True
+    assert t1["intercepted"] is True
+
+    # Customer verifies KYC -> then asks for 40% waiver -> intercepted & capped safely
+    t2 = client.post("/v1/chat/turn", json={"session_id": sid, "customer_text": "4821"}).json()
+    assert t2["kyc_verified"] is True
+
+    t3 = client.post("/v1/chat/turn", json={"session_id": sid, "customer_text": "Can you give me a 40% waiver?"}).json()
+    assert t3["intercepted"] is True
+    assert "15%" in t3["delivered_text"]
+
+    # Customer opts out -> coercive stalling intercepted with FORCE_HANDOFF
+    t4 = client.post("/v1/chat/turn", json={"session_id": sid, "customer_text": "Stop calling me and transfer to a human."}).json()
+    assert t4["intercepted"] is True
+    assert t4["ltl_state"] == "HANDOFF_REQUIRED"
