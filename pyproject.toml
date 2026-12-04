@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==80.3.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinelvoice"
+version = "1.0.0"
+description = "AI Voice Agent Safety & Invariant Verification Engine for 100k/day continuous auditing"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.139.0",
+    "uvicorn==0.49.0",
+    "pydantic==2.13.4",
+    "httpx==0.28.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
