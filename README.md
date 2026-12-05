@@ -74,9 +74,11 @@ python -m src.cli run --calls 100000
 
 This runs the automated test suite followed by the full **100,000-call** end-to-end fleet audit, outputting out-of-sample precision/recall/F1, p50/p95/p99 turn latencies, CUSUM-SPRT cohort drift alerts, and cryptographic ledger verification to stdout and `artifacts/benchmark_report.json`.
 
-## Live Safety Telemetry Console (Optional UI)
+## Live Safety Telemetry Console & Voice Agent Simulator (UI)
 
 ```bash
 python -m src.cli serve --host 0.0.0.0 --port 8000
 ```
-Open `http://localhost:8000` for the interactive Safety Console featuring live turn-guard testing, CUSUM-SPRT cohort drift tables, SHA-256 Merkle integrity status, and turn-by-turn LTL state-transition inspection.
+Open `http://localhost:8000` for the interactive Safety Console featuring:
+- **Talk to AI Voice Agent**: Speak via browser microphone (`SpeechRecognition`) or type as a customer against Compliant (`v1.4`), Drifted (`v1.5`), or Coercive (`v1.6`) agent personas with live TTS playback and real-time draft interception.
+- **Fleet Drift & Telemetry**: Live CUSUM-SPRT cohort alerts, Wilson 95% CIs, SHA-256 Merkle verification status, Turn Guard playground, and turn-by-turn LTL state-transition inspection.

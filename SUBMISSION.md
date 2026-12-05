@@ -1,8 +1,8 @@
 Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
-Candidate Name: [Candidate Full Name]
-Institution & Roll Identifier: [College Name | Roll Number]
+Candidate Name: Samar Anand
+Institution & Roll Identifier: VIT Bhopal University | 23BAI10573
 GitHub Repository Link: https://github.com/Samar-111/Yubi-Assignment
-Target Commit Hash: [Submitted Git Commit SHA]
+Target Commit Hash: Latest commit on main (submitted in coordinator form)
 
 ## 1. Problem Definition
 Autonomous voice agents in financial servicing (collections, KYC, EMI reminders) execute ~100,000 daily calls (~700k–1.5M turns/day). Running LLM-as-a-judge on every turn breaks real-time voice latency budgets (<300ms), escalates inference cost, and misses multi-turn temporal or mathematical invariants (disclosing balances before consent/KYC, ignoring opt-outs, quoting hallucinated APRs, or leaking Aadhaar/card digits as spoken words). We require a deterministic-first validation and continuous auditing framework enforcing safety invariants online while detecting fleet drift across 100k daily calls.
@@ -15,7 +15,7 @@ SentinelVoice operates in two modes:
 **Decision Trade-Off**: Replacing per-turn LLM judging with a tiered LTL automaton and calibrated sparse hashed-ngram logistic classifier trades open-ended nuance on ~2–5% borderline turns (delegated via conformal `ESCALATE_TIER3`) for >14,000 turns/sec CPU throughput and zero external API latency.
 
 ## 3. User Interface Design
-The FastAPI console (`src/api/server.py`, `dashboard.html`) delivers a self-contained offline Safety Telemetry UI with: (a) fleet compliance KPIs and Merkle verification badge, (b) cohort CUSUM-SPRT drift tables with 95% Wilson CIs, (c) a live Turn Guard playground, and (d) a flagged-call inspector showing turn-by-turn LTL state transitions.
+The FastAPI console (`src/api/server.py`, `dashboard.html`) delivers an offline Safety Telemetry UI featuring: (a) an interactive **Customer ↔ AI Voice Agent Simulator** (Web Speech mic + TTS) showing blocked unsafe drafts vs. safe delivered replies live, (b) cohort CUSUM-SPRT drift tables with 95% Wilson CIs, (c) a Turn Guard playground, and (d) an LTL state-transition inspector.
 
 ## 4. System Architecture & Technical Approach
 - **Tier 0 (Canonical Normalization & Checksum PII Guard)**: Applies Unicode NFKC, Cyrillic/Greek homoglyph folding, zero-width stripping, and Indian/Western spoken-number parsing (`"one lakh"`, `"double nine"` → digits). Validates 12-digit Aadhaar via the Verhoeff dihedral group $D_5$ checksum and 13–19 digit cards via Luhn mod-10, eliminating false positives on non-PII 12-digit loan IDs.
