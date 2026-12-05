@@ -135,10 +135,8 @@
   <header>
     <div>
       <h1>SentinelVoice &mdash; Voice Agent Safety &amp; Invariant Console</h1>
-      <div class="subtitle">Tier-0 Verhoeff/Luhn &bull; Tier-1 LTL Automaton &amp; CRM Grounding &bull; Tier-2 Calibrated Risk &bull; CUSUM-SPRT &amp; SHA-256 Ledger</div>
     </div>
     <div style="display:flex; gap:10px; align-items:center;">
-      <span id="chainBadge" class="badge ok">Hash Chain: Verified</span>
       <button class="btn" onclick="runSim()">Run 2,500-Call Fleet Simulation</button>
     </div>
   </header>
@@ -441,15 +439,6 @@
       document.getElementById('kpiCompliance').textContent = compRate;
       document.getElementById('kpiAlerts').textContent = alerts;
       document.getElementById('kpiMerkle').textContent = data.merkle_root || '0000';
-
-      const cb = document.getElementById('chainBadge');
-      if (data.hash_chain_valid) {
-        cb.className = 'badge ok';
-        cb.textContent = 'Hash Chain: Verified (' + data.ledger_entries + ' entries)';
-      } else {
-        cb.className = 'badge bad';
-        cb.textContent = 'Hash Chain: TAMPERED';
-      }
 
       flaggedCache = data.flagged_traces || [];
       const listEl = document.getElementById('traceList');
